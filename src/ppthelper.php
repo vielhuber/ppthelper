@@ -1472,7 +1472,7 @@ class ppthelper
             }
 
             // visit each slide
-            for ($i = 0; $i < $zip->numFiles; $i++) {
+            for ($i = 0, $entryCount = $zip->numFiles; $i < $entryCount; $i++) {
                 $name = $zip->getNameIndex($i);
                 if (!is_string($name) || preg_match('#^ppt/slides/slide(\d+)\.xml$#', $name, $sm) !== 1) {
                     continue;
@@ -1497,6 +1497,9 @@ class ppthelper
                 $slide_bodies = [];
                 if (preg_match_all('#<p:sp\b[^>]*>.*?</p:sp>#s', $slide_xml, $sps) !== false) {
                     foreach ($sps[0] as $sp) {
+                        if (str_contains($sp, 'txBox="1"')) {
+                            continue;
+                        }
                         if (preg_match('#<p:ph\b[^/]*\btype="(?:title|ctrTitle|subTitle|dt|ftr|sldNum)"#', $sp) === 1) {
                             continue;
                         }
@@ -1583,6 +1586,9 @@ class ppthelper
                     '#<p:sp\b[^>]*>.*?</p:sp>#s',
                     static function (array $m) use ($mapping): string {
                         $sp = $m[0];
+                        if (str_contains($sp, 'txBox="1"')) {
+                            return $sp;
+                        }
                         if (preg_match('#<p:ph\b[^/]*\btype="(?:title|ctrTitle|subTitle|dt|ftr|sldNum)"#', $sp) === 1) {
                             return $sp;
                         }
